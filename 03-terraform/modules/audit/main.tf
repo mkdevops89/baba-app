@@ -415,6 +415,19 @@ data "aws_iam_policy_document" "cloudtrail_cloudwatch" {
       "${aws_cloudwatch_log_group.cloudtrail.arn}:*"
     ]
   }
+
+  statement {
+    sid    = "AllowCloudTrailKmsDataKey"
+    effect = "Allow"
+
+    actions = [
+      "kms:GenerateDataKey"
+    ]
+
+    resources = [
+      aws_kms_key.cloudtrail.arn
+    ]
+  }
 }
 
 resource "aws_iam_role_policy" "cloudtrail_cloudwatch" {
