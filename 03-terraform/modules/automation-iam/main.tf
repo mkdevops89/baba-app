@@ -570,13 +570,13 @@ data "aws_iam_policy_document" "phase09_security_automation" {
   }
 
   # ---------------------------------------------------------------------------
-  # Phase 09 customer-managed KMS lifecycle
+  # Shared security customer-managed KMS lifecycle
   # ---------------------------------------------------------------------------
   # KMS CreateKey cannot be restricted to a pre-existing key ARN because the
   # ARN does not exist until AWS creates the key. Require Baba App project and
   # environment tags at creation instead.
   statement {
-    sid    = "CreateBabaAppPhase09KMSKeys"
+    sid    = "CreateBabaAppSecurityKMSKeys"
     effect = "Allow"
 
     actions = [
@@ -607,7 +607,7 @@ data "aws_iam_policy_document" "phase09_security_automation" {
   # Once created, Terraform may manage only KMS keys carrying the Baba App
   # project and environment tags.
   statement {
-    sid    = "ManageBabaAppPhase09KMSKeys"
+    sid    = "ManageBabaAppSecurityKMSKeys"
     effect = "Allow"
 
     actions = [
@@ -663,7 +663,7 @@ data "aws_iam_policy_document" "phase09_security_automation" {
   # KMS aliases are name-scoped because aliases themselves do not carry the
   # project/environment resource tags used above.
   statement {
-    sid    = "ManageBabaAppPhase09KMSAliases"
+    sid    = "ManageBabaAppSecurityKMSAliases"
     effect = "Allow"
 
     actions = [
@@ -675,7 +675,8 @@ data "aws_iam_policy_document" "phase09_security_automation" {
     resources = [
       "arn:aws:kms:*:*:alias/${var.project_name}-${var.environment}-cloudtrail",
       "arn:aws:kms:*:*:alias/${var.project_name}-${var.environment}-eks-control-plane-logs",
-      "arn:aws:kms:*:*:alias/${var.project_name}-${var.environment}-backend-secret"
+      "arn:aws:kms:*:*:alias/${var.project_name}-${var.environment}-backend-secret",
+      "arn:aws:kms:*:*:alias/${var.project_name}-${var.environment}-security-alerts"
     ]
   }
 
@@ -838,4 +839,192 @@ resource "aws_iam_policy" "phase09_security_automation" {
 resource "aws_iam_role_policy_attachment" "phase09_security_automation" {
   role       = aws_iam_role.github_actions_infrastructure.name
   policy_arn = aws_iam_policy.phase09_security_automation.arn
+}
+
+# -----------------------------------------------------------------------------
+# Phase 12 security-monitoring automation permissions
+# -----------------------------------------------------------------------------
+# This policy is separate from the existing infrastructure and Phase 09
+# policies to preserve a clear least-privilege boundary for monitoring.
+data "aws_iam_policy_document" "phase12_security_monitoring" {
+  statement {
+    sid    = "ManageSecurityMetricFilters"
+    effect = "Allow"
+
+    actions = [
+      "logs:PutMetricFilter",
+      "logs:DeleteMetricFilter"
+    ]
+
+    resources = [
+      "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/cloudtrail/${var.project_name}-${var.environment}-management-audit:*"
+    ]
+  }
+
+  statement {
+    sid    = "ReadSecurityMetricFilters"
+    effect = "Allow"
+
+    actions = [
+      "logs:DescribeMetricFilters"
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "ManageSecurityAlarms"
+    effect = "Allow"
+
+    actions = [
+      "cloudwatch:PutMetricAlarm",
+      "cloudwatch:DeleteAlarms",
+      "cloudwatch:EnableAlarmActions",
+      "cloudwatch:DisableAlarmActions",
+      "cloudwatch:TagResource",
+      "cloudwatch:UntagResource"
+    ]
+
+    resources = [
+      "arn:aws:cloudwatch:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:alarm:${var.project_name}-${var.environment}-*"
+    ]
+  }
+
+  statement {
+    sid    = "ReadSecurityAlarms"
+    effect = "Allow"
+
+    actions = [
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:ListTagsForResource"
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "ManageSecurityDashboard"
+    effect = "Allow"
+
+    actions = [
+      "cloudwatch:PutDashboard",
+      "cloudwatch:GetDashboard",
+      "cloudwatch:DeleteDashboards"
+    ]
+
+    resources = [
+      "arn:aws:cloudwatch::${data.aws_caller_identity.current.account_id}:dashboard/${var.project_name}-${var.environment}-security-operations"
+    ]
+  }
+
+  statement {
+    sid    = "ListSecurityDashboards"
+    effect = "Allow"
+
+    actions = [
+      "cloudwatch:ListDashboards"
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "ManageSecurityAlertTopic"
+    effect = "Allow"
+
+    actions = [
+      "sns:CreateTopic",
+      "sns:DeleteTopic",
+      "sns:GetTopicAttributes",
+      "sns:SetTopicAttributes",
+      "sns:ListTagsForResource",
+      "sns:TagResource",
+      "sns:UntagResource",
+      "sns:ListSubscriptionsByTopic",
+      "sns:Subscribe",
+      "sns:Publish"
+    ]
+
+    resources = [
+      "arn:aws:sns:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:${var.project_name}-${var.environment}-security-alerts"
+    ]
+  }
+
+  statement {
+    sid    = "ManageSecurityAlertSubscription"
+    effect = "Allow"
+
+    actions = [
+      "sns:GetSubscriptionAttributes",
+      "sns:SetSubscriptionAttributes",
+      "sns:Unsubscribe"
+    ]
+
+    resources = [
+      "arn:aws:sns:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:${var.project_name}-${var.environment}-security-alerts:*"
+    ]
+  }
+  statement {
+    sid    = "ManageGuardDutyDetector"
+    effect = "Allow"
+
+    actions = [
+      "guardduty:CreateDetector",
+      "guardduty:DeleteDetector",
+      "guardduty:GetDetector",
+      "guardduty:GetFindings",
+      "guardduty:GetRemainingFreeTrialDays",
+      "guardduty:ListDetectors",
+      "guardduty:ListFindings",
+      "guardduty:ListTagsForResource",
+      "guardduty:TagResource",
+      "guardduty:UntagResource",
+      "guardduty:UpdateDetector"
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "ManageGuardDutyFindingRule"
+    effect = "Allow"
+
+    actions = [
+      "events:DeleteRule",
+      "events:DescribeRule",
+      "events:DisableRule",
+      "events:EnableRule",
+      "events:ListTagsForResource",
+      "events:ListTargetsByRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "events:TagResource",
+      "events:UntagResource"
+    ]
+
+    resources = [
+      "arn:aws:events:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:rule/${var.project_name}-${var.environment}-guardduty-findings"
+    ]
+  }
+
+}
+
+resource "aws_iam_policy" "phase12_security_monitoring" {
+  name        = "${var.project_name}-${var.environment}-github-actions-phase12-security-monitoring"
+  description = "Phase 12 CloudWatch and SNS security-monitoring automation permissions."
+
+  policy = data.aws_iam_policy_document.phase12_security_monitoring.json
+
+  tags = {
+    Project     = var.project_name
+    Environment = var.environment
+    Phase       = "12"
+    ManagedBy   = "Terraform"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "phase12_security_monitoring" {
+  role       = aws_iam_role.github_actions_infrastructure.name
+  policy_arn = aws_iam_policy.phase12_security_monitoring.arn
 }
