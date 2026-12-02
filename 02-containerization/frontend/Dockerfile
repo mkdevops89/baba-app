@@ -1,7 +1,7 @@
 # =========================
 # Dependencies
 # =========================
-FROM node:24-alpine AS deps
+FROM node:24-alpine3.24 AS deps
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ RUN npm ci
 # =========================
 # Build
 # =========================
-FROM node:24-alpine AS builder
+FROM node:24-alpine3.24 AS builder
 
 WORKDIR /app
 
@@ -30,7 +30,10 @@ RUN npm run build
 # =========================
 # Production runtime
 # =========================
-FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runner
+FROM alpine:3.24 AS runner
+
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libstdc++
+COPY --from=deps /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
 
@@ -45,4 +48,6 @@ COPY --from=builder --chown=65532:65532 /app/.next/static ./.next/static
 
 EXPOSE 3000
 
+USER 65532:65532
+ENTRYPOINT ["node"]
 CMD ["server.js"]
