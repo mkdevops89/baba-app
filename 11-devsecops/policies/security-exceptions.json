@@ -572,6 +572,28 @@
       "review_reference": "05-cicd/trivy-container-ignore.yaml",
       "closed_date": "2026-10-18",
       "closure_evidence": "Fresh no-cache backend image scan using image ID sha256:8f5330fc5a48c1d5ac0ae5e12b2df32c8cd6192fab0927be43f97bc285207b3c and an updated Trivy vulnerability database no longer detected CVE-2026-77214. The native suppression was removed. Reopen or create a new governed record if the finding is reported again."
+    },
+    {
+      "id": "SEC-EXC-026",
+      "scanner": "Checkov",
+      "finding_id": "CKV2_AWS_3",
+      "scope": [
+        "03-terraform/modules/security-monitoring/main.tf"
+      ],
+      "risk": "MEDIUM",
+      "rationale": "Phase 12 accepts the absence of organization-level GuardDuty configuration for the dev detector in us-east-1 only. This does not approve the gap for production or other accounts.",
+      "compensating_controls": [
+        "Foundational GuardDuty detection enabled for the dev account in us-east-1",
+        "EventBridge routes qualifying findings to a KMS-encrypted SNS topic",
+        "Controlled GuardDuty sample finding verified alert delivery"
+      ],
+      "owner": "platform-security",
+      "status": "accepted",
+      "created_date": "2026-12-02",
+      "last_reviewed_date": "2026-12-02",
+      "expires_date": "2026-12-31",
+      "review_reference": "https://github.com/mkdevops89/baba-app/pull/76",
+      "review_evidence": "Dev-only exception approved on 2026-12-02. From the AWS Organizations management account, the regional GuardDuty administrator list returned no entries. Before expiration, review organization-level remediation with the account owner and remove the exception once the control is verified."
     }
   ]
 }

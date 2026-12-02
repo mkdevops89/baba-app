@@ -381,6 +381,8 @@ resource "aws_guardduty_detector" "security" {
   enable                       = true
   finding_publishing_frequency = "FIFTEEN_MINUTES"
 
+  #checkov:skip=CKV2_AWS_3:SEC-EXC-026 dev detector only; organization-wide configuration deferred through 2026-12-31.
+
   tags = {
     Name        = "${var.project_name}-${var.environment}-guardduty"
     Project     = var.project_name
