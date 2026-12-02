@@ -77,3 +77,27 @@ variable "eks_cluster_admin_principal_arn" {
   default     = null
   nullable    = true
 }
+
+# -----------------------------------------------------------------------------
+# Phase 12 Security Monitoring
+# -----------------------------------------------------------------------------
+
+variable "security_alert_email" {
+  description = "Optional email address subscribed to security alerts."
+  type        = string
+  default     = null
+  nullable    = true
+  sensitive   = true
+}
+
+variable "enable_guardduty" {
+  description = "Enable GuardDuty and route severity 4+ findings to security notifications."
+  type        = bool
+  default     = true
+}
+
+variable "guardduty_enabled_features" {
+  description = "Optional GuardDuty protection plans enabled in development."
+  type        = set(string)
+  default     = []
+}

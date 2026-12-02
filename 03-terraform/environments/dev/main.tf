@@ -176,3 +176,20 @@ module "finops_iam" {
   environment  = var.environment
   phase        = "10"
 }
+
+# -----------------------------------------------------------------------------
+# Phase 12 - Security Monitoring and Incident Detection
+# -----------------------------------------------------------------------------
+# Converts CloudTrail management activity into security metrics, alarms,
+# encrypted notifications, and an operational security dashboard.
+module "security_monitoring" {
+  source = "../../modules/security-monitoring"
+
+  project_name               = var.project_name
+  environment                = var.environment
+  phase                      = "12"
+  cloudtrail_log_group_name  = module.audit.cloudtrail_log_group_name
+  alert_email                = var.security_alert_email
+  enable_guardduty           = var.enable_guardduty
+  guardduty_enabled_features = var.guardduty_enabled_features
+}

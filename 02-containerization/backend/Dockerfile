@@ -13,11 +13,10 @@ COPY 01-application/backend/src ./src
 
 RUN mvn clean package
 
-
 # =========================
 # Production runtime
 # =========================
-FROM gcr.io/distroless/java17-debian13:nonroot
+FROM eclipse-temurin:17-jre-noble
 
 WORKDIR /app
 
@@ -27,4 +26,6 @@ COPY --from=builder \
 
 EXPOSE 8080
 
+USER 65532:65532
+ENTRYPOINT ["java"]
 CMD ["-jar", "app.jar"]

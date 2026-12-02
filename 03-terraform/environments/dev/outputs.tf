@@ -110,3 +110,52 @@ output "finops_readonly_role_arn" {
   description = "ARN of the dedicated FinOps read-only IAM role."
   value       = module.finops_iam.finops_readonly_role_arn
 }
+
+# -----------------------------------------------------------------------------
+# Phase 12 Security Monitoring outputs
+# -----------------------------------------------------------------------------
+
+output "cloudtrail_log_group_name" {
+  description = "Name of the CloudTrail security monitoring log group."
+  value       = module.audit.cloudtrail_log_group_name
+}
+
+output "cloudtrail_log_group_arn" {
+  description = "ARN of the CloudTrail security monitoring log group."
+  value       = module.audit.cloudtrail_log_group_arn
+}
+
+output "security_alert_topic_arn" {
+  description = "ARN of the Phase 12 encrypted security alert SNS topic."
+  value       = module.security_monitoring.security_alert_topic_arn
+}
+
+output "security_alert_topic_name" {
+  description = "Name of the Phase 12 security alert SNS topic."
+  value       = module.security_monitoring.security_alert_topic_name
+}
+
+output "security_dashboard_name" {
+  description = "Name of the Phase 12 CloudWatch security dashboard."
+  value       = module.security_monitoring.security_dashboard_name
+}
+
+output "security_alarm_arns" {
+  description = "ARNs of the Phase 12 CloudTrail security alarms."
+  value       = module.security_monitoring.security_alarm_arns
+}
+
+output "security_alert_kms_key_arn" {
+  description = "ARN of the KMS key protecting Phase 12 security notifications."
+  value       = module.security_monitoring.security_alert_kms_key_arn
+}
+
+output "guardduty_detector_id" {
+  description = "GuardDuty detector ID, or null when GuardDuty is disabled."
+  value       = module.security_monitoring.guardduty_detector_id
+}
+
+output "guardduty_event_rule_arn" {
+  description = "ARN of the GuardDuty finding notification rule."
+  value       = module.security_monitoring.guardduty_event_rule_arn
+}

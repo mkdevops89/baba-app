@@ -347,9 +347,40 @@ resource "aws_cloudtrail" "management" {
   cloud_watch_logs_group_arn = "${aws_cloudwatch_log_group.cloudtrail.arn}:*"
   cloud_watch_logs_role_arn  = aws_iam_role.cloudtrail_cloudwatch.arn
 
-  event_selector {
-    include_management_events = true
-    read_write_type           = "All"
+  # Preserve existing read and write management-event coverage.
+  advanced_event_selector {
+    name = "All management events"
+
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Management"]
+    }
+  }
+
+  # Audit reads and deletes on the log archive without selecting the
+  # PutObject calls CloudTrail uses to deliver its own log files.
+  advanced_event_selector {
+    name = "CloudTrail archive object reads and deletes"
+
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+
+    field_selector {
+      field  = "resources.type"
+      equals = ["AWS::S3::Object"]
+    }
+
+    field_selector {
+      field       = "resources.ARN"
+      starts_with = ["${aws_s3_bucket.cloudtrail.arn}/"]
+    }
+
+    field_selector {
+      field  = "eventName"
+      equals = ["GetObject", "HeadObject", "DeleteObject", "DeleteObjects"]
+    }
   }
 
   depends_on = [
@@ -413,6 +444,19 @@ data "aws_iam_policy_document" "cloudtrail_cloudwatch" {
 
     resources = [
       "${aws_cloudwatch_log_group.cloudtrail.arn}:*"
+    ]
+  }
+
+  statement {
+    sid    = "AllowCloudTrailKmsDataKey"
+    effect = "Allow"
+
+    actions = [
+      "kms:GenerateDataKey"
+    ]
+
+    resources = [
+      aws_kms_key.cloudtrail.arn
     ]
   }
 }

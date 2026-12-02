@@ -64,6 +64,9 @@ jobs:
     # forms part of the GitHub OIDC identity trusted by AWS.
     environment: infrastructure-dev
 
+    env:
+      TF_VAR_security_alert_email: ${{ secrets.SECURITY_ALERT_EMAIL }}
+
     # Defense in depth: even if workflow_dispatch is invoked against another
     # Git ref, infrastructure automation is permitted only from main.
     if: github.ref == 'refs/heads/main'
@@ -264,6 +267,9 @@ jobs:
     # are executed.
     environment: infrastructure-dev
 
+    env:
+      TF_VAR_security_alert_email: ${{ secrets.SECURITY_ALERT_EMAIL }}
+
     if: |
       github.ref == 'refs/heads/main' &&
       needs.plan.result == 'success'
@@ -320,6 +326,11 @@ jobs:
             -input=false \
             -auto-approve \
             phase07-lifecycle.tfplan
+
+      - name: Validate deployed security monitoring controls
+        shell: bash
+        run: |
+          12-security-monitoring/scripts/validate-security-monitoring.sh
 
       # -----------------------------------------------------------------------
       # Post-action validation

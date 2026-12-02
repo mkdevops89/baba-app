@@ -142,13 +142,13 @@ expect_failure \
 # Negative control: undocumented native suppression
 # -----------------------------------------------------------------------------
 
-# Removing a registry entry while leaving its Trivy ignore in place must expose
+# Removing a registry entry while leaving its Checkov suppression in place must expose
 # the finding as an undocumented suppression.
 MISSING_RECORD_POLICY="${TEMP_DIR}/missing-record.json"
 
 jq '
   .exceptions |=
-  map(select(.id != "SEC-EXC-017"))
+  map(select(.id != "SEC-EXC-001"))
 ' "${EXCEPTION_POLICY}" > "${MISSING_RECORD_POLICY}"
 
 expect_failure \
