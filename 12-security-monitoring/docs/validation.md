@@ -92,12 +92,34 @@ ID, and complete CloudTrail event records. Terraform state remains protected by
 the existing remote-state security controls and contains the provider-managed
 subscription attributes required for lifecycle management.
 
+## December 2, 2026 — Dev Revalidation
+
+- Live monitoring validation passed with eight filters, eight alarms, one
+  confirmed SNS subscription, and zero failures.
+- Foundational GuardDuty was enabled and optional protections were off.
+  Recent measured foundational usage was USD 0.02104; this was not a bill
+  or a guaranteed monthly price.
+- Terraform updated only the existing CloudTrail trail. AWS confirmed logging
+  remained active and both management and scoped archive data selectors were
+  configured.
+- A successful S3 HeadObject data event appeared in CloudWatch Logs at
+  2026-12-02T16:43:45Z. Archive-read visibility was verified. Delete delivery
+  was not tested, uploads and overwrites were excluded, and native S3
+  server-access logging remained disabled.
+- The local Noble backend image passed an unsuppressed HIGH/CRITICAL scan
+  and a Spring Boot smoke test that returned 12 seeded products. This
+  does not establish deployment in AWS or coverage of old Debian images.
+- SEC-EXC-003, SEC-EXC-009, SEC-EXC-010, and SEC-EXC-012 were reviewed for
+  dev only through December 31, 2026. Recheck the EKS suppression against
+  the CI scanner and review the audit-control gaps before expiration.
+  These decisions are not production approvals.
+
 ## Deferred Capabilities
 
-Amazon GuardDuty and AWS Security Hub were evaluated but not enabled in the
-initial baseline. Security Hub's estimated recurring cost was material relative
-to the development account's monthly portfolio budget. These services remain
-future risk-and-cost decisions rather than claimed controls.
+Native S3 server-access logging, archive bucket event notifications, and
+direct CloudTrail log-file SNS notifications are not implemented. Microsoft
+Sentinel, Security Hub, Inspector, and other vendor evaluations remain
+follow-up work.
 
 Chat, paging, ticketing, automated enrichment, and automated containment are
 also deferred. Phase 12 intentionally retains human approval for response

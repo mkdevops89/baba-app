@@ -93,7 +93,7 @@ variable "security_alert_email" {
 variable "enable_guardduty" {
   description = "Enable GuardDuty and route severity 4+ findings to security notifications."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "guardduty_enabled_features" {

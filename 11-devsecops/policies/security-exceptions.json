@@ -61,8 +61,10 @@
       "owner": "platform-engineering",
       "status": "false-positive",
       "created_date": "2026-10-03",
-      "expires_date": "2026-11-02",
-      "review_reference": "05-cicd/docs/validation.md"
+      "expires_date": "2026-12-31",
+      "review_reference": "12-security-monitoring/docs/validation.md",
+      "last_reviewed_date": "2026-12-02",
+      "review_evidence": "Dev-only project decision, 2026-12-02. AWS reported EKS 1.36 in STANDARD_SUPPORT in us-east-1. Checkov 3.3.10 flagged it. Remove the suppression if the CI scanner passes without it."
     },
     {
       "id": "SEC-EXC-004",
@@ -184,13 +186,16 @@
         "CloudTrail log-file validation",
         "KMS encryption",
         "Versioning",
-        "Public-access blocking"
+        "Public-access blocking",
+        "Scoped CloudTrail archive object read auditing verified in CloudWatch Logs"
       ],
       "owner": "platform-security",
       "status": "accepted",
       "created_date": "2026-10-03",
-      "expires_date": "2026-12-01",
-      "review_reference": "03-terraform/modules/audit/main.tf"
+      "expires_date": "2026-12-31",
+      "review_reference": "12-security-monitoring/docs/validation.md",
+      "last_reviewed_date": "2026-12-02",
+      "review_evidence": "Dev-only project decision, 2026-12-02. Native S3 server-access logging is off. A scoped CloudTrail HeadObject test reached CloudWatch Logs at 2026-12-02T16:43:45Z. Delete events are configured but untested; uploads and overwrites are not covered by the pilot."
     },
     {
       "id": "SEC-EXC-010",
@@ -210,8 +215,10 @@
       "owner": "platform-security",
       "status": "remediation-planned",
       "created_date": "2026-10-03",
-      "expires_date": "2026-12-01",
-      "review_reference": "Phase 12 Security Monitoring backlog"
+      "expires_date": "2026-12-31",
+      "review_reference": "12-security-monitoring/docs/validation.md",
+      "last_reviewed_date": "2026-12-02",
+      "review_evidence": "Dev-only project decision, 2026-12-02. The archive bucket has no event notification destinations or EventBridge integration. Defer per-object notifications until a named consumer needs them."
     },
     {
       "id": "SEC-EXC-011",
@@ -251,8 +258,10 @@
       "owner": "platform-security",
       "status": "remediation-planned",
       "created_date": "2026-10-03",
-      "expires_date": "2026-12-01",
-      "review_reference": "Phase 12 Security Monitoring backlog"
+      "expires_date": "2026-12-31",
+      "review_reference": "12-security-monitoring/docs/validation.md",
+      "last_reviewed_date": "2026-12-02",
+      "review_evidence": "Dev-only project decision, 2026-12-02. Direct CloudTrail log-file delivery SNS is off. CloudWatch security alarms use SNS for incident alerts, which is a separate control. Defer raw delivery notices until a named consumer needs them."
     },
     {
       "id": "SEC-EXC-013",
@@ -353,12 +362,14 @@
         "Dropped Linux capabilities"
       ],
       "owner": "platform-security",
-      "status": "remediation-planned",
+      "status": "closed",
       "created_date": "2026-10-03",
       "expires_date": "2026-11-07",
-      "last_reviewed_date": "2026-10-08",
+      "last_reviewed_date": "2026-12-02",
       "review_evidence": "Fresh no-cache backend image rebuild used Distroless Debian 13 base digest sha256:b318d135426b282db46c3e2601edeb41eb7b157d9ab75d2f9499743180cddf0e. Trivy 0.74.0 confirmed the finding remains affected with no fixed Debian package. All fixable application-layer findings were remediated.",
-      "review_reference": "05-cicd/trivy-container-ignore.yaml"
+      "review_reference": "05-cicd/trivy-container-ignore.yaml",
+      "closed_date": "2026-12-02",
+      "closure_evidence": "Replacement backend image sha256:7a26e78cd1e8aaa422485210b108496e08ed8b00c8b25c2d1999349bcb3609ed (Ubuntu 24.04, linux/amd64) reported zero HIGH or CRITICAL findings in the OS and application JAR targets in an unsuppressed Trivy scan on 2026-12-02. The Debian-only suppression was removed. This does not attest to previously published or deployed Debian images."
     },
     {
       "id": "SEC-EXC-018",
@@ -376,12 +387,14 @@
         "Dropped Linux capabilities"
       ],
       "owner": "platform-security",
-      "status": "remediation-planned",
+      "status": "closed",
       "created_date": "2026-10-03",
       "expires_date": "2026-11-07",
-      "last_reviewed_date": "2026-10-08",
+      "last_reviewed_date": "2026-12-02",
       "review_evidence": "Fresh no-cache backend image rebuild used Distroless Debian 13 base digest sha256:b318d135426b282db46c3e2601edeb41eb7b157d9ab75d2f9499743180cddf0e. Trivy 0.74.0 confirmed the finding remains affected with no fixed Debian package. All fixable application-layer findings were remediated.",
-      "review_reference": "05-cicd/trivy-container-ignore.yaml"
+      "review_reference": "05-cicd/trivy-container-ignore.yaml",
+      "closed_date": "2026-12-02",
+      "closure_evidence": "Replacement backend image sha256:7a26e78cd1e8aaa422485210b108496e08ed8b00c8b25c2d1999349bcb3609ed (Ubuntu 24.04, linux/amd64) reported zero HIGH or CRITICAL findings in the OS and application JAR targets in an unsuppressed Trivy scan on 2026-12-02. The Debian-only suppression was removed. This does not attest to previously published or deployed Debian images."
     },
     {
       "id": "SEC-EXC-019",
@@ -399,12 +412,14 @@
         "Dropped Linux capabilities"
       ],
       "owner": "platform-security",
-      "status": "remediation-planned",
+      "status": "closed",
       "created_date": "2026-10-03",
       "expires_date": "2026-11-07",
-      "last_reviewed_date": "2026-10-08",
+      "last_reviewed_date": "2026-12-02",
       "review_evidence": "Fresh no-cache backend image rebuild used Distroless Debian 13 base digest sha256:b318d135426b282db46c3e2601edeb41eb7b157d9ab75d2f9499743180cddf0e. Trivy 0.74.0 confirmed the finding remains affected with no fixed Debian package. All fixable application-layer findings were remediated.",
-      "review_reference": "05-cicd/trivy-container-ignore.yaml"
+      "review_reference": "05-cicd/trivy-container-ignore.yaml",
+      "closed_date": "2026-12-02",
+      "closure_evidence": "Replacement backend image sha256:7a26e78cd1e8aaa422485210b108496e08ed8b00c8b25c2d1999349bcb3609ed (Ubuntu 24.04, linux/amd64) reported zero HIGH or CRITICAL findings in the OS and application JAR targets in an unsuppressed Trivy scan on 2026-12-02. The Debian-only suppression was removed. This does not attest to previously published or deployed Debian images."
     },
     {
       "id": "SEC-EXC-020",
@@ -422,12 +437,14 @@
         "Dropped Linux capabilities"
       ],
       "owner": "platform-security",
-      "status": "remediation-planned",
+      "status": "closed",
       "created_date": "2026-10-03",
       "expires_date": "2026-11-07",
-      "last_reviewed_date": "2026-10-08",
+      "last_reviewed_date": "2026-12-02",
       "review_evidence": "Fresh no-cache backend image rebuild used Distroless Debian 13 base digest sha256:b318d135426b282db46c3e2601edeb41eb7b157d9ab75d2f9499743180cddf0e. Trivy 0.74.0 confirmed the finding remains affected with no fixed Debian package. All fixable application-layer findings were remediated.",
-      "review_reference": "05-cicd/trivy-container-ignore.yaml"
+      "review_reference": "05-cicd/trivy-container-ignore.yaml",
+      "closed_date": "2026-12-02",
+      "closure_evidence": "Replacement backend image sha256:7a26e78cd1e8aaa422485210b108496e08ed8b00c8b25c2d1999349bcb3609ed (Ubuntu 24.04, linux/amd64) reported zero HIGH or CRITICAL findings in the OS and application JAR targets in an unsuppressed Trivy scan on 2026-12-02. The Debian-only suppression was removed. This does not attest to previously published or deployed Debian images."
     },
     {
       "id": "SEC-EXC-021",

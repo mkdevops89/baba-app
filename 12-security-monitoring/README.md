@@ -89,7 +89,8 @@ subscription.
 - The phase monitors AWS management events recorded by CloudTrail.
 - Application events remain within existing application and observability
   controls.
-- GuardDuty and Security Hub are not enabled in the initial implementation.
+- Foundational GuardDuty is enabled in dev; optional protections are disabled.
+- Security Hub and Microsoft Sentinel are deferred.
 - Email is the initial notification channel.
 - Alerts require human investigation; they do not automatically mutate
   infrastructure.

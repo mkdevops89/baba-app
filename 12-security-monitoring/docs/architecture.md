@@ -100,5 +100,6 @@ chain.
 ## Cost Boundary
 
 The baseline favors existing CloudTrail and CloudWatch telemetry plus a small
-number of custom metrics and alarms. GuardDuty and Security Hub remain separate
-adoption decisions because they add recurring service charges.
+number of custom metrics and alarms. Foundational GuardDuty findings at severity
+4 or above route through EventBridge to the encrypted SNS topic. Optional
+GuardDuty protections, Security Hub, and Sentinel are not enabled.
