@@ -30,7 +30,7 @@ RUN npm run build
 # =========================
 # Production runtime
 # =========================
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libstdc++
 COPY --from=deps /usr/local/bin/node /usr/local/bin/node
